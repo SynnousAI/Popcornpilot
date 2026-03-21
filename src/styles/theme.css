@@ -49,6 +49,22 @@ body {
   background: var(--accent-silver);
   border-radius: 3px;
 }
+/* Thin scrollbar for plot descriptions */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--star-empty);
+  border-radius: 2px;
+}
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--star-empty) transparent;
+}
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-silver-light);
 }

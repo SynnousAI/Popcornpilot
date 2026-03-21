@@ -67,9 +67,11 @@ export default function MovieCard({
 
         <GenreTags genres={movie.genres} />
 
-        <p className="text-pp-muted text-sm leading-relaxed line-clamp-3">
-          {movie.description}
-        </p>
+        <div className="max-h-24 overflow-y-auto pr-1 scrollbar-thin">
+          <p className="text-pp-muted text-sm leading-relaxed">
+            {movie.description}
+          </p>
+        </div>
 
         {/* Slot for rating / action buttons */}
         {children && <div className="pt-2">{children}</div>}
