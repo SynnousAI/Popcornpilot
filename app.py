@@ -266,6 +266,44 @@ def movie_feedback():
 
 
 # ══════════════════════════════════════════════════════════
+# LIBRARY  (playlist + watched movies)
+# ══════════════════════════════════════════════════════════
+
+@app.route("/api/library", methods=["GET"])
+@token_required
+def library():
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT m.code, m.title, m.date, m.genres, m.summary,
+               ua.action, ua.created_at
+        FROM user_actions ua
+        JOIN movies m ON m.code = ua.movie_code
+        WHERE ua.user_id = %s
+          AND ua.action IN ('watch_now', 'add_playlist')
+        ORDER BY ua.created_at DESC;
+    """, (request.user_id,))
+
+    movies = []
+    for code, title, date_str, genres, summary, action, created_at in cur.fetchall():
+        year = date_str[:4] if date_str and len(date_str) >= 4 else ""
+        movies.append({
+            "id": code,
+            "title": title,
+            "description": summary,
+            "genres": genres or [],
+            "posterUrl": None,
+            "year": year,
+            "action": action,
+            "addedAt": created_at.isoformat() if created_at else None,
+        })
+
+    cur.close()
+    conn.close()
+    return jsonify({"movies": movies})
+
+
+# ══════════════════════════════════════════════════════════
 # SERVE REACT (production build)
 # ══════════════════════════════════════════════════════════
 

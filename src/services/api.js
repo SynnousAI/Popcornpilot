@@ -119,4 +119,12 @@ export const api = {
     });
     return data || { success: true };
   },
+
+  /* ── Library ── */
+
+  getLibrary: async () => {
+    const data = await safeFetch(`${API_BASE}/library`);
+    if (data && !data._error) return data.movies;
+    return [];
+  },
 };

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./screens/Login";
 import OnboardingRating from "./screens/OnboardingRating";
 import Recommendations from "./screens/Recommendations";
+import Library from "./screens/Library";
 import { api } from "./services/api";
 
 /** Simple auth guard — redirects to login if no token */
@@ -36,6 +37,16 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Recommendations />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Screen 4 — Library (protected) */}
+        <Route
+          path="/library"
+          element={
+            <ProtectedRoute>
+              <Library />
             </ProtectedRoute>
           }
         />

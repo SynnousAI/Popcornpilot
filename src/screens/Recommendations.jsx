@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import MovieCard from "../components/MovieCard";
 import ActionButtons from "../components/ActionButtons";
@@ -13,6 +14,7 @@ const cardVariants = {
 };
 
 export default function Recommendations() {
+  const navigate = useNavigate();
   const [recommendations, setRecommendations] = useState([]);
   const [handled, setHandled] = useState({}); // { movieId: action }
   const [feedbackMovie, setFeedbackMovie] = useState(null);
@@ -91,13 +93,22 @@ export default function Recommendations() {
         <p className="text-pp-muted text-center text-sm max-w-xs">
           We're already working on new suggestions for you.
         </p>
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={loadRecs}
-          className="bg-white text-pp-bg font-semibold px-8 py-3 rounded-xl hover:bg-pp-silver-light transition-colors shadow-lg shadow-white/10"
-        >
-          Load New Recommendations
-        </motion.button>
+        <div className="flex flex-col gap-3 w-full max-w-xs">
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={loadRecs}
+            className="w-full bg-white text-pp-bg font-semibold px-8 py-3 rounded-xl hover:bg-pp-silver-light transition-colors shadow-lg shadow-white/10"
+          >
+            🎬 Load New Recommendations
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={() => navigate("/library")}
+            className="w-full border border-pp-silver/30 text-pp-silver font-medium px-8 py-3 rounded-xl hover:border-pp-silver hover:text-white transition-colors"
+          >
+            📚 Browse My Library
+          </motion.button>
+        </div>
       </div>
     );
   }
@@ -135,12 +146,26 @@ export default function Recommendations() {
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex items-center gap-2 py-2"
+                        className="space-y-3 py-2"
                       >
                         <span className="text-pp-blue text-sm font-medium">
                           {handled[movie.id] === "watch_now" && "✓ Watching"}
                           {handled[movie.id] === "add_playlist" && "✓ Added to playlist"}
                         </span>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={loadRecs}
+                            className="flex-1 text-xs font-medium py-2 rounded-lg bg-pp-card hover:bg-pp-card-hover text-pp-silver-light transition-colors"
+                          >
+                            🎬 More Recommendations
+                          </button>
+                          <button
+                            onClick={() => navigate("/library")}
+                            className="flex-1 text-xs font-medium py-2 rounded-lg bg-pp-card hover:bg-pp-card-hover text-pp-silver-light transition-colors"
+                          >
+                            📚 My Library
+                          </button>
+                        </div>
                       </motion.div>
                     ) : (
                       <ActionButtons
