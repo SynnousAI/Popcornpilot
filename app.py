@@ -172,7 +172,7 @@ def login():
 @app.route("/api/movies/onboarding", methods=["GET"])
 @token_required
 def onboarding_movies():
-    movies = get_onboarding_movies(limit=10)
+    movies = get_onboarding_movies(user_id=request.user_id, limit=10)
     return jsonify({"movies": movies})
 
 

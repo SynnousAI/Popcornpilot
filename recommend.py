@@ -76,11 +76,24 @@ def skip_movie(user_id, movie_code):
     conn.close()
 
 
-def get_onboarding_movies(limit=10):
-    """Return random movies from the top 150 highest-revenue films for onboarding."""
+def get_onboarding_movies(user_id=None, limit=10):
+    """
+    Return movies from the top 150 highest-revenue films for onboarding.
+    If the user has favorite genres, ~70% of picks come from matching movies
+    and ~30% from non-matching (for variety). Selection is still randomized.
+    """
     conn = get_db_connection()
     cur = conn.cursor()
 
+    # Look up user's favorite genres
+    fav_genres = []
+    if user_id:
+        cur.execute("SELECT favorite_genres FROM users WHERE id = %s", (user_id,))
+        row = cur.fetchone()
+        if row and row[0]:
+            fav_genres = [g.lower() for g in row[0]]
+
+    # Fetch the top-150 pool
     cur.execute("""
         SELECT code, title, date, genres, summary
         FROM (
@@ -92,28 +105,58 @@ def get_onboarding_movies(limit=10):
               AND revenue IS NOT NULL
             ORDER BY revenue DESC
             LIMIT 150
-        ) top_movies
-        ORDER BY RANDOM()
-        LIMIT %s;
-    """, (limit,))
+        ) top_movies;
+    """)
 
-    movies = []
+    matching = []
+    non_matching = []
     for code, title, date_str, genres, summary in cur.fetchall():
-        # Extract year from date string
         year = date_str[:4] if date_str and len(date_str) >= 4 else ""
-        short_summary = summary
-        movies.append({
+        movie = {
             "id": code,
             "title": title,
-            "description": short_summary,
+            "description": summary,
             "genres": genres or [],
             "posterUrl": None,
             "year": year,
-        })
+        }
+        if fav_genres and genres:
+            movie_genres = [g.lower() for g in genres]
+            if any(fg in movie_genres for fg in fav_genres):
+                matching.append(movie)
+            else:
+                non_matching.append(movie)
+        else:
+            non_matching.append(movie)
 
     cur.close()
     conn.close()
-    return movies
+
+    # If user has no genre prefs or no matches, just return random from all
+    if not fav_genres or not matching:
+        import random
+        all_movies = matching + non_matching
+        random.shuffle(all_movies)
+        return all_movies[:limit]
+
+    import random
+    random.shuffle(matching)
+    random.shuffle(non_matching)
+
+    # ~70% from matching genres, ~30% variety
+    genre_count = max(1, round(limit * 0.7))
+    variety_count = limit - genre_count
+
+    picked = matching[:genre_count]
+    picked += non_matching[:variety_count]
+
+    # If not enough in either bucket, fill from the other
+    if len(picked) < limit:
+        remaining = [m for m in matching + non_matching if m not in picked]
+        picked += remaining[: limit - len(picked)]
+
+    random.shuffle(picked)
+    return picked
 
 
 def get_recommendations(user_id, limit=5):
