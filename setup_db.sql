@@ -43,7 +43,7 @@ CREATE TABLE ratings (
     id          SERIAL PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     movie_code  TEXT NOT NULL REFERENCES movies(code) ON DELETE CASCADE,
-    rating      INTEGER CHECK (rating BETWEEN 1 AND 5),
+    rating      FLOAT CHECK (rating BETWEEN 0.5 AND 5),
     skipped     BOOLEAN DEFAULT FALSE,
     created_at  TIMESTAMP DEFAULT NOW(),
     UNIQUE (user_id, movie_code)
@@ -76,7 +76,7 @@ CREATE TABLE user_feedback (
     id          SERIAL PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     movie_code  TEXT NOT NULL REFERENCES movies(code) ON DELETE CASCADE,
-    rating      INTEGER CHECK (rating BETWEEN 1 AND 5),
+    rating      FLOAT CHECK (rating BETWEEN 0.5 AND 5),
     comment     TEXT,
     created_at  TIMESTAMP DEFAULT NOW()
 );

@@ -186,7 +186,7 @@ def submit_rating():
     if not movie_id or rating is None:
         return jsonify({"error": "movieId and rating are required"}), 400
 
-    update_user_profile(request.user_id, movie_id, int(rating))
+    update_user_profile(request.user_id, movie_id, float(rating))
     return jsonify({"success": True})
 
 
@@ -253,11 +253,11 @@ def movie_feedback():
     cur.execute("""
         INSERT INTO user_feedback (user_id, movie_code, rating, comment)
         VALUES (%s, %s, %s, %s);
-    """, (request.user_id, movie_id, int(rating), comment))
+    """, (request.user_id, movie_id, float(rating), comment))
     conn.commit()
 
     # Also update the user profile with this new rating
-    update_user_profile(request.user_id, movie_id, int(rating))
+    update_user_profile(request.user_id, movie_id, float(rating))
 
     cur.close()
     conn.close()
