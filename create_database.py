@@ -60,6 +60,7 @@ with open(metadata_file, "r", encoding="utf-8") as f:
 
             title = row[2].strip()
             date = row[3].strip()
+            revenue = float(row[4]) if row[4].strip() else None
             duration = float(row[5]) if row[5] else None
             languages = row[6].strip()
 
@@ -77,13 +78,13 @@ with open(metadata_file, "r", encoding="utf-8") as f:
             # --- INSERT ---
             cur.execute("""
                 INSERT INTO movies (
-                    code, title, date, duration, languages,
+                    code, title, date, revenue, duration, languages,
                     genres, summary, summary_embedding
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (code) DO NOTHING;
             """, (
-                movie_id, title, date, duration, languages,
+                movie_id, title, date, revenue, duration, languages,
                 genres_list, summary, embedding
             ))
 
