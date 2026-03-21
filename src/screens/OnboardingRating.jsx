@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import MovieCard from "../components/MovieCard";
@@ -70,6 +70,11 @@ function AnalyzingLoader() {
   );
 }
 
+/* Auto-advance delay in ms */
+const ADVANCE_DELAY = 600;
+const MIN_RATINGS = 5;
+const MAX_RATINGS = 10;
+
 /* ── Main Screen ── */
 export default function OnboardingRating() {
   const navigate = useNavigate();
@@ -80,7 +85,6 @@ export default function OnboardingRating() {
     loading,
     error,
     isLast,
-    hasRatedCurrent,
     ratedCount,
     canFinish,
     loadMovies,
@@ -93,6 +97,9 @@ export default function OnboardingRating() {
   const [localRating, setLocalRating] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+  const advanceTimer = useRef(null);
+  const finishRef = useRef(null);
 
   useEffect(() => {
     loadMovies();
@@ -101,37 +108,70 @@ export default function OnboardingRating() {
   // Reset local rating when movie changes
   useEffect(() => {
     setLocalRating(0);
+    setTransitioning(false);
   }, [currentIndex]);
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    };
+  }, []);
+
+  const handleFinish = useCallback(async () => {
+    setShowConfetti(true);
+    setTimeout(() => setShowConfetti(false), 2500);
+    setAnalyzing(true);
+    await api.getRecommendations();
+    setTimeout(() => navigate("/recommendations"), 2500);
+  }, [navigate]);
+
+  // Keep ref in sync so autoAdvance can call it without circular deps
+  finishRef.current = handleFinish;
+
+  /** Auto-advance to next movie, or auto-finish if max ratings reached */
+  const autoAdvance = useCallback(
+    (newRatedCount) => {
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
+      setTransitioning(true);
+
+      advanceTimer.current = setTimeout(() => {
+        if (newRatedCount >= MAX_RATINGS) {
+          finishRef.current();
+        } else if (isLast) {
+          if (newRatedCount >= MIN_RATINGS) {
+            finishRef.current();
+          } else {
+            setTransitioning(false);
+          }
+        } else {
+          setDirection(1);
+          nextMovie();
+        }
+      }, ADVANCE_DELAY);
+    },
+    [isLast, nextMovie]
+  );
 
   const handleRate = useCallback(
     (star) => {
+      if (transitioning) return;
       setLocalRating(star);
-      if (currentMovie) rateMovie(currentMovie.id, star);
+      if (currentMovie) {
+        rateMovie(currentMovie.id, star);
+        autoAdvance(ratedCount + 1);
+      }
     },
-    [currentMovie, rateMovie]
+    [currentMovie, rateMovie, autoAdvance, transitioning, ratedCount]
   );
 
   const handleSkip = useCallback(() => {
+    if (transitioning) return;
     if (currentMovie) {
       skipMovie(currentMovie.id);
-      setLocalRating(0);
+      autoAdvance(ratedCount);
     }
-  }, [currentMovie, skipMovie]);
-
-  const handleNext = useCallback(async () => {
-    if (isLast && canFinish) {
-      // Finish onboarding
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 2500);
-      setAnalyzing(true);
-      // Pre-fetch recommendations
-      await api.getRecommendations();
-      setTimeout(() => navigate("/recommendations"), 2500);
-    } else {
-      setDirection(1);
-      nextMovie();
-    }
-  }, [isLast, canFinish, nextMovie, navigate]);
+  }, [currentMovie, skipMovie, autoAdvance, transitioning, ratedCount]);
 
   /* ── Render ── */
   if (loading) {
@@ -179,9 +219,14 @@ export default function OnboardingRating() {
           <p className="text-pp-muted text-sm text-center">
             Rate a few movies so we can get to know your taste!
           </p>
-          {ratedCount < 5 && (
+          {ratedCount < MIN_RATINGS && (
             <p className="text-pp-blue text-xs text-center font-medium">
-              Rate at least {5 - ratedCount} more movie{5 - ratedCount !== 1 ? "s" : ""} to continue
+              Rate at least {MIN_RATINGS - ratedCount} more movie{MIN_RATINGS - ratedCount !== 1 ? "s" : ""} to continue
+            </p>
+          )}
+          {ratedCount >= MIN_RATINGS && ratedCount < MAX_RATINGS && (
+            <p className="text-pp-silver text-xs text-center font-medium">
+              {ratedCount}/{MAX_RATINGS} rated — you can finish now or keep going!
             </p>
           )}
         </div>
@@ -206,7 +251,8 @@ export default function OnboardingRating() {
                   {/* Haven't seen it */}
                   <button
                     onClick={handleSkip}
-                    className="text-pp-muted text-sm hover:text-pp-silver transition-colors underline underline-offset-2"
+                    disabled={transitioning}
+                    className="text-pp-muted text-sm hover:text-pp-silver transition-colors underline underline-offset-2 disabled:opacity-40"
                   >
                     Haven't seen it
                   </button>
@@ -216,19 +262,18 @@ export default function OnboardingRating() {
           )}
         </AnimatePresence>
 
-        {/* Next / Finish button */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={handleNext}
-          disabled={!hasRatedCurrent || (isLast && !canFinish)}
-          className={`w-full py-4 rounded-xl font-semibold text-base transition-all ${
-            hasRatedCurrent && (!isLast || canFinish)
-              ? "bg-white text-pp-bg hover:bg-pp-silver-light shadow-lg shadow-white/10"
-              : "bg-pp-card text-pp-muted cursor-not-allowed"
-          }`}
-        >
-          {isLast ? "Finish Onboarding →" : "Next →"}
-        </motion.button>
+        {/* Finish button — shown between 5–9 ratings (at 10 it auto-finishes) */}
+        {canFinish && ratedCount < MAX_RATINGS && (
+          <motion.button
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleFinish}
+            className="w-full py-4 rounded-xl font-semibold text-base bg-white text-pp-bg hover:bg-pp-silver-light shadow-lg shadow-white/10 transition-all"
+          >
+            Get My Recommendations →
+          </motion.button>
+        )}
       </div>
     </div>
   );
