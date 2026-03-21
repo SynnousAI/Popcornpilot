@@ -1,14 +1,17 @@
 import csv
 import json
-import psycopg2
+import os
 from sentence_transformers import SentenceTransformer
 from tqdm import tqdm
+from db_config import get_db_connection
 
-# --- FILE PATHS ---
-metadata_file = "MovieSummaries/movie.metadata.tsv"
-summaries_file = "MovieSummaries/plot_summaries.txt"
+# --- FILE PATHS (relative to project root) ---
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+metadata_file = os.path.join(SCRIPT_DIR, "MovieSummaries", "MovieSummaries", "movie.metadata.tsv")
+summaries_file = os.path.join(SCRIPT_DIR, "MovieSummaries", "MovieSummaries", "plot_summaries.txt")
 
 # --- LOAD MODEL ---
+print("Loading sentence-transformer model...")
 model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
 
 # --- READ SUMMARIES ---
@@ -23,34 +26,15 @@ with open(summaries_file, "r", encoding="utf-8") as f:
 print(f"Loaded {len(summaries)} summaries.")
 
 # --- CONNECT TO POSTGRES ---
-conn = psycopg2.connect(
-    dbname="movierec",
-    user="ioannisdrossas",
-    host="localhost",
-    port="5432"
-)
+conn = get_db_connection()
 cur = conn.cursor()
 
-# --- RESET TABLE ---
-cur.execute("DROP TABLE IF EXISTS movies;")
+# --- RUN SCHEMA (creates all tables) ---
+print("Creating database schema...")
+with open(os.path.join(SCRIPT_DIR, "setup_db.sql"), "r") as f:
+    cur.execute(f.read())
 conn.commit()
-
-# --- CREATE TABLE ---
-cur.execute("""
-CREATE TABLE movies (
-    code TEXT PRIMARY KEY,
-    title TEXT,
-    date TEXT,
-    duration FLOAT,
-    languages TEXT,
-    genres TEXT[],              -- ✅ NEW COLUMN
-    summary TEXT,
-    summary_embedding FLOAT[]
-);
-""")
-conn.commit()
-
-print("Table created successfully with genres + embeddings.")
+print("All tables created successfully.")
 
 # --- EMBEDDING FUNCTION ---
 def get_embedding(text):
@@ -85,7 +69,7 @@ with open(metadata_file, "r", encoding="utf-8") as f:
             genres_list = []
             if raw_genres:
                 genre_dict = json.loads(raw_genres)
-                genres_list = list(genre_dict.values())  # keep only names
+                genres_list = list(genre_dict.values())
 
             # --- EMBEDDING ---
             embedding = get_embedding(summary)
@@ -96,7 +80,8 @@ with open(metadata_file, "r", encoding="utf-8") as f:
                     code, title, date, duration, languages,
                     genres, summary, summary_embedding
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (code) DO NOTHING;
             """, (
                 movie_id, title, date, duration, languages,
                 genres_list, summary, embedding
@@ -112,4 +97,4 @@ conn.commit()
 cur.close()
 conn.close()
 
-print(f"Inserted {inserted_count} movies with summaries + genres.")
+print(f"\nDone! Inserted {inserted_count} movies with summaries, genres, and embeddings.")

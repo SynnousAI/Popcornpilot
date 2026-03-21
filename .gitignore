@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+venv/
+
+# Build output
+build/
+dist/
+
+# Environment
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Large dataset files (download separately or use Git LFS)
+MovieSummaries.tar.gz
+MovieSummaries/

@@ -3,45 +3,63 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Popcornpilot — Register</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<title>PopcornPilot — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+  :root {
+    --bg-primary: #0B1120;
+    --bg-secondary: #111827;
+    --bg-card: #1E293B;
+    --bg-card-hover: #273449;
+    --accent-silver: #C0C0C0;
+    --accent-silver-light: #E8E8E8;
+    --accent-blue: #3B82F6;
+    --text-primary: #FFFFFF;
+    --text-secondary: #94A3B8;
+    --genre-chip-bg: rgba(192, 192, 192, 0.12);
+    --genre-chip-text: #C0C0C0;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-hover: rgba(255, 255, 255, 0.2);
+  }
+
   body {
-    background: #f2f0ec;
+    background: var(--bg-primary);
     font-family: 'DM Sans', sans-serif;
     min-height: 100vh;
     display: flex;
     align-items: flex-start;
     justify-content: center;
     padding: 2.5rem 1rem 4rem;
-    color: #1a1814;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
   }
 
   .card {
-    background: #ffffff;
+    background: var(--bg-secondary);
     border-radius: 18px;
     padding: 2.2rem 2rem;
     width: 100%;
     max-width: 480px;
-    box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
 
   /* ── Logo ── */
   .logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #1a1814;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--text-primary);
     margin-bottom: 4px;
-    letter-spacing: -0.3px;
+    letter-spacing: 0.05em;
   }
-  .logo span { color: #c9a227; }
+  .logo span { color: var(--accent-blue); }
 
   .tagline {
     font-size: 13px;
-    color: #9a9490;
+    color: var(--text-secondary);
     margin-bottom: 1.8rem;
   }
 
@@ -49,27 +67,27 @@
   .tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border: 1.5px solid #e4e0d8;
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     overflow: hidden;
     margin-bottom: 1.6rem;
   }
   .tab {
-    padding: 11px 0;
+    padding: 12px 0;
     font-size: 14px;
     font-family: 'DM Sans', sans-serif;
     font-weight: 500;
     background: transparent;
     border: none;
     cursor: pointer;
-    color: #9a9490;
+    color: var(--text-secondary);
     transition: all 0.2s;
   }
   .tab.active {
-    background: #1a1814;
-    color: #ffffff;
+    background: var(--text-primary);
+    color: var(--bg-primary);
   }
-  .tab:not(.active):hover { background: #f7f5f2; }
+  .tab:not(.active):hover { background: rgba(255,255,255,0.05); }
 
   /* ── Fields ── */
   .field { margin-bottom: 1rem; }
@@ -80,32 +98,33 @@
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #9a9490;
+    color: var(--text-secondary);
     margin-bottom: 6px;
   }
 
   .field input {
     width: 100%;
     padding: 12px 14px;
-    border: 1.5px solid #e4e0d8;
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     font-family: 'DM Sans', sans-serif;
     font-size: 14px;
-    color: #1a1814;
-    background: #faf9f7;
+    color: var(--text-primary);
+    background: var(--bg-card);
     outline: none;
-    transition: border-color 0.18s, background 0.18s;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    color-scheme: dark;
   }
-  .field input::placeholder { color: #b8b4ae; }
+  .field input::placeholder { color: var(--text-secondary); opacity: 0.6; }
   .field input:focus {
-    border-color: #c9a227;
-    background: #fff;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
   }
 
   /* Password strength bar */
   .strength-bar {
     height: 3px;
-    background: #e4e0d8;
+    background: var(--bg-card);
     border-radius: 3px;
     margin-top: 7px;
     overflow: hidden;
@@ -130,7 +149,7 @@
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #9a9490;
+    color: var(--text-secondary);
     margin-bottom: 10px;
     margin-top: 0.4rem;
   }
@@ -144,41 +163,42 @@
 
   .chip {
     padding: 6px 14px;
-    border: 1.5px solid #e4e0d8;
+    border: 1px solid var(--border);
     border-radius: 999px;
     font-size: 13px;
     font-family: 'DM Sans', sans-serif;
-    color: #6b6763;
-    background: #ffffff;
+    color: var(--text-secondary);
+    background: transparent;
     cursor: pointer;
     user-select: none;
     transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
-  .chip:hover { border-color: #c9a227; color: #c9a227; }
+  .chip:hover { border-color: rgba(192, 192, 192, 0.3); color: var(--accent-silver); }
   .chip.on {
-    border-color: #c9a227;
-    color: #c9a227;
-    background: rgba(201,162,39,0.07);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.1);
     font-weight: 500;
   }
 
   /* ── Buttons ── */
   .btn-primary {
     width: 100%;
-    padding: 13px;
-    background: #1a1814;
-    color: #ffffff;
-    font-family: 'Playfair Display', serif;
-    font-size: 15px;
-    font-weight: 700;
+    padding: 14px;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     cursor: pointer;
-    letter-spacing: 0.01em;
     transition: background 0.18s, transform 0.12s;
     margin-bottom: 1rem;
+    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.08);
   }
-  .btn-primary:hover { background: #2e2a24; transform: translateY(-1px); }
+  .btn-primary:hover { background: var(--accent-silver-light); transform: translateY(-1px); }
   .btn-primary:active { transform: translateY(0); }
 
   .divider {
@@ -186,44 +206,44 @@
     align-items: center;
     gap: 12px;
     margin-bottom: 1rem;
-    color: #b8b4ae;
-    font-size: 13px;
+    color: var(--text-secondary);
+    font-size: 12px;
   }
   .divider::before, .divider::after {
     content: '';
     flex: 1;
     height: 1px;
-    background: #e4e0d8;
+    background: var(--border);
   }
 
   .btn-google {
     width: 100%;
     padding: 12px;
-    background: #f7f5f2;
-    color: #1a1814;
+    background: transparent;
+    color: var(--text-secondary);
     font-family: 'DM Sans', sans-serif;
     font-size: 14px;
     font-weight: 400;
-    border: 1.5px solid #e4e0d8;
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
     margin-bottom: 1.2rem;
   }
-  .btn-google:hover { background: #f0ede8; border-color: #ccc9c3; }
+  .btn-google:hover { background: rgba(255,255,255,0.05); border-color: var(--border-hover); color: var(--text-primary); }
 
   /* ── Sign-in hint ── */
   .signin-hint {
     text-align: center;
-    font-size: 13px;
-    color: #9a9490;
+    font-size: 12px;
+    color: var(--text-secondary);
   }
   .signin-hint a {
-    color: #c9a227;
+    color: var(--accent-blue);
     text-decoration: none;
     font-weight: 500;
     cursor: pointer;
@@ -232,6 +252,18 @@
 
   /* ── Login form (hidden by default) ── */
   #login-form { display: none; }
+
+  /* Error message */
+  .error-msg {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: #F87171;
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
 </style>
 </head>
 <body>
@@ -239,7 +271,7 @@
 <div class="card">
 
   <!-- Logo -->
-  <div class="logo">Popcorn<span>pilot</span></div>
+  <div class="logo">Popcorn<span>Pilot</span></div>
   <div class="tagline">Your personal cinema guide.</div>
 
   <!-- Tabs -->
@@ -247,6 +279,9 @@
     <button class="tab active" id="tab-register" onclick="switchTab('register')">Create Account</button>
     <button class="tab" id="tab-login" onclick="switchTab('login')">Sign In</button>
   </div>
+
+  <!-- Error -->
+  <div class="error-msg" id="error-msg"></div>
 
   <!-- ── REGISTER FORM ── -->
   <div id="register-form">
@@ -340,7 +375,19 @@
 </div>
 
 <script>
+  const API_BASE = '/api';
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+  function hideError() {
+    document.getElementById('error-msg').style.display = 'none';
+  }
+
   function switchTab(t) {
+    hideError();
     document.getElementById('register-form').style.display = t === 'register' ? 'block' : 'none';
     document.getElementById('login-form').style.display    = t === 'login'    ? 'block' : 'none';
     document.getElementById('tab-register').classList.toggle('active', t === 'register');
@@ -354,42 +401,86 @@
     const dob = new Date(v), now = new Date();
     let age = now.getFullYear() - dob.getFullYear();
     if (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) age--;
-    if (age < 13)      { hint.style.color = '#c0392b'; hint.textContent = '⚠ You must be at least 13 years old.'; }
-    else if (age < 18) { hint.style.color = '#e67e22'; hint.textContent = `✓ Age: ${age} — Some content may be restricted.`; }
-    else               { hint.style.color = '#27ae60'; hint.textContent = `✓ Age: ${age} — Full access unlocked.`; }
+    if (age < 13)      { hint.style.color = '#EF4444'; hint.textContent = '⚠ You must be at least 13 years old.'; }
+    else if (age < 18) { hint.style.color = '#F97316'; hint.textContent = `✓ Age: ${age} — Some content may be restricted.`; }
+    else               { hint.style.color = '#22C55E'; hint.textContent = `✓ Age: ${age} — Full access unlocked.`; }
   }
 
   function checkStrength(pw) {
     const fill = document.getElementById('s-fill');
     let s = 0;
-    if (pw.length >= 8) s++;
-    if (/[A-Z]/.test(pw)) s++;
-    if (/[0-9]/.test(pw)) s++;
+    if (pw.length >= 8)          s++;
+    if (/[A-Z]/.test(pw))        s++;
+    if (/[0-9]/.test(pw))        s++;
     if (/[^A-Za-z0-9]/.test(pw)) s++;
     fill.style.width = (s * 25) + '%';
-    fill.style.background = ['#e74c3c','#e67e22','#f1c40f','#27ae60'][s - 1] || 'transparent';
+    fill.style.background = ['#EF4444','#F97316','#EAB308','#22C55E'][s - 1] || 'transparent';
   }
 
-  function handleRegister() {
+  async function handleRegister() {
+    hideError();
     const name  = document.getElementById('r-name').value.trim();
     const email = document.getElementById('r-email').value.trim();
     const dob   = document.getElementById('r-dob').value;
     const pw    = document.getElementById('r-pw').value;
-    if (!name || !email || !dob || !pw) { alert('Please fill in all fields.'); return; }
-    if (!email.includes('@'))           { alert('Please enter a valid email address.'); return; }
-    if (pw.length < 8)                  { alert('Password must be at least 8 characters.'); return; }
+
+    if (!name || !email || !dob || !pw) { showError('Please fill in all fields.'); return; }
+    if (!email.includes('@'))           { showError('Please enter a valid email address.'); return; }
+    if (pw.length < 8)                  { showError('Password must be at least 8 characters.'); return; }
+
     const d = new Date(dob), now = new Date();
     let age = now.getFullYear() - d.getFullYear();
     if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) age--;
-    if (age < 13) { alert('You must be at least 13 years old to register.'); return; }
-    alert(`Welcome, ${name}! Account created successfully. 🎬`);
+    if (age < 13) { showError('You must be at least 13 years old to register.'); return; }
+
+    const genres = [...document.querySelectorAll('.chip.on')].map(c => c.textContent);
+
+    try {
+      const res = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password: pw, dob, favoriteGenres: genres }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showError(data.error || 'Registration failed.');
+        return;
+      }
+
+      localStorage.setItem('pp_token', data.token);
+      localStorage.setItem('pp_user', JSON.stringify(data.user));
+      window.location.href = '/onboarding';
+    } catch (e) {
+      showError('Server unreachable. Please try again.');
+    }
   }
 
-  function handleLogin() {
+  async function handleLogin() {
+    hideError();
     const email = document.getElementById('l-email').value.trim();
     const pw    = document.getElementById('l-pw').value;
-    if (!email || !pw) { alert('Please fill in all fields.'); return; }
-    alert('Signed in successfully! 🍿');
+    if (!email || !pw) { showError('Please fill in all fields.'); return; }
+
+    try {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pw }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showError(data.error || 'Login failed.');
+        return;
+      }
+
+      localStorage.setItem('pp_token', data.token);
+      localStorage.setItem('pp_user', JSON.stringify(data.user));
+      window.location.href = data.hasCompletedOnboarding ? '/recommendations' : '/onboarding';
+    } catch (e) {
+      showError('Server unreachable. Please try again.');
+    }
   }
 
   document.getElementById('r-dob').setAttribute('max', new Date().toISOString().split('T')[0]);

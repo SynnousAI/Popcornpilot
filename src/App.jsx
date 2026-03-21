@@ -1,18 +1,47 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./screens/Login";
 import OnboardingRating from "./screens/OnboardingRating";
 import Recommendations from "./screens/Recommendations";
+import { api } from "./services/api";
+
+/** Simple auth guard — redirects to login if no token */
+function ProtectedRoute({ children }) {
+  if (!api.isLoggedIn()) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Screen 1 (login/signup) would live here — e.g. path="/" */}
-        <Route path="/onboarding" element={<OnboardingRating />} />
-        <Route path="/recommendations" element={<Recommendations />} />
+        {/* Screen 1 — Login / Register */}
+        <Route path="/" element={<Login />} />
 
-        {/* Default redirect — change to "/" once Screen 1 exists */}
-        <Route path="*" element={<Navigate to="/onboarding" replace />} />
+        {/* Screen 2 — Onboarding (protected) */}
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute>
+              <OnboardingRating />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Screen 3 — Recommendations (protected) */}
+        <Route
+          path="/recommendations"
+          element={
+            <ProtectedRoute>
+              <Recommendations />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
