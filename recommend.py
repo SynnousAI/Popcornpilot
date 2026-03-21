@@ -77,16 +77,22 @@ def skip_movie(user_id, movie_code):
 
 
 def get_onboarding_movies(limit=10):
-    """Return random movies for onboarding (with summaries, good variety)."""
+    """Return random movies from the top 150 highest-revenue films for onboarding."""
     conn = get_db_connection()
     cur = conn.cursor()
 
     cur.execute("""
         SELECT code, title, date, genres, summary
-        FROM movies
-        WHERE summary IS NOT NULL
-          AND array_length(genres, 1) > 0
-          AND title != ''
+        FROM (
+            SELECT code, title, date, genres, summary
+            FROM movies
+            WHERE summary IS NOT NULL
+              AND array_length(genres, 1) > 0
+              AND title != ''
+              AND revenue IS NOT NULL
+            ORDER BY revenue DESC
+            LIMIT 150
+        ) top_movies
         ORDER BY RANDOM()
         LIMIT %s;
     """, (limit,))

@@ -15,6 +15,7 @@ CREATE TABLE movies (
     code        TEXT PRIMARY KEY,
     title       TEXT NOT NULL,
     date        TEXT,
+    revenue     FLOAT,
     duration    FLOAT,
     languages   TEXT,
     genres      TEXT[],
