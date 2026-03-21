@@ -101,8 +101,7 @@ def get_onboarding_movies(limit=10):
     for code, title, date_str, genres, summary in cur.fetchall():
         # Extract year from date string
         year = date_str[:4] if date_str and len(date_str) >= 4 else ""
-        # Truncate summary for display
-        short_summary = summary[:250] + "..." if len(summary) > 250 else summary
+        short_summary = summary
         movies.append({
             "id": code,
             "title": title,
